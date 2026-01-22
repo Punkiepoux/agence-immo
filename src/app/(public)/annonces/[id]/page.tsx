@@ -31,6 +31,7 @@ import {
 } from "@/lib/utils";
 import { PROPERTY_TYPE_LABELS, STATUS_LABELS } from "@/types";
 import type { MockProperty } from "@/lib/mock-data";
+import { siteConfig } from "@/config/site";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://agence-immo.fr";
 
@@ -411,9 +412,9 @@ export default async function PropertyDetailPage({ params }: Props) {
                   Ou contactez-nous directement
                 </p>
                 <Button variant="outline" className="w-full" asChild>
-                  <a href="tel:+33123456789">
+                  <a href={siteConfig.contact.phoneHref}>
                     <Phone className="mr-2 h-4 w-4" />
-                    01 23 45 67 89
+                    {siteConfig.contact.phone}
                   </a>
                 </Button>
               </div>
@@ -429,13 +430,13 @@ export default async function PropertyDetailPage({ params }: Props) {
           <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-background border-t z-40">
             <div className="container mx-auto flex gap-2">
               <Button className="flex-1" asChild>
-                <a href="tel:+33123456789">
+                <a href={siteConfig.contact.phoneHref}>
                   <Phone className="mr-2 h-4 w-4" />
                   Appeler
                 </a>
               </Button>
               <Button variant="outline" className="flex-1" asChild>
-                <a href={`mailto:contact@agence-immo.fr?subject=Demande pour ${property.title}`}>
+                <a href={`mailto:${siteConfig.contact.email}?subject=Demande pour ${property.title}`}>
                   <Mail className="mr-2 h-4 w-4" />
                   Email
                 </a>

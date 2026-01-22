@@ -193,3 +193,17 @@ enum Status {
 ### 3. Protection du Contenu (Anti-Scraping)
 * **Obfuscation :** Masquage partiel des numéros de téléphone sur les annonces (nécessite un clic pour afficher).
 * **Honey Pot :** Ajout de champs invisibles dans les formulaires de contact pour piéger et bloquer automatiquement les bots de spam.
+
+---
+
+## Informations utiles
+**Informations sur l'agence :** Home Provence Sanary, 9 rue Guy Moquet, Sanary sur mer, homeprovencesanary@gmail.com, 04 98 18 17 76
+**Couleurs de l'agence :** #02325e, #f5eae4
+**Horaires de l'agence :** 
+* jeudi	09:00–12:00, 14:00–18:00
+* vendredi	09:00–12:00, 14:00–18:00
+* samedi	Fermé
+* dimanche	Fermé
+* lundi	09:00–12:00, 14:00–18:00
+* mardi	09:00–12:00, 14:00–18:00
+* mercredi	09:00–12:00, 14:00–18:00

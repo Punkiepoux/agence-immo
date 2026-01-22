@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { siteConfig } from "@/config/site";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -15,29 +16,18 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Agence Immo - Votre partenaire immobilier à Paris",
-    template: "%s | Agence Immo",
+    default: `${siteConfig.name} - Agence immobilière à ${siteConfig.address.city}`,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    "Agence immobilière à Paris et en Île-de-France. Achat, vente, location de biens immobiliers. Estimation gratuite et accompagnement personnalisé.",
-  keywords: [
-    "immobilier",
-    "paris",
-    "achat",
-    "vente",
-    "location",
-    "appartement",
-    "maison",
-    "agence immobilière",
-  ],
-  authors: [{ name: "Agence Immo" }],
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  authors: [{ name: siteConfig.name }],
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    siteName: "Agence Immo",
-    title: "Agence Immo - Votre partenaire immobilier à Paris",
-    description:
-      "Agence immobilière à Paris et en Île-de-France. Achat, vente, location de biens immobiliers.",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name} - Agence immobilière à ${siteConfig.address.city}`,
+    description: siteConfig.description,
   },
   robots: {
     index: true,

@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { AdCard } from "@/components/ads";
 import { ReviewCard } from "@/components/reviews";
 import { mockProperties } from "@/lib/mock-data";
+import { siteConfig } from "@/config/site";
 
 // Get recent listings from mock data
 const recentListings = mockProperties.slice(0, 3).map((property) => ({
@@ -61,7 +62,7 @@ const values = [
     icon: Shield,
     title: "Confiance",
     description:
-      "Plus de 15 ans d'expérience dans l'immobilier parisien avec des milliers de clients satisfaits.",
+      "Une expertise reconnue dans l'immobilier provençal avec de nombreux clients satisfaits.",
   },
   {
     icon: Users,
@@ -71,9 +72,9 @@ const values = [
   },
   {
     icon: TrendingUp,
-    title: "Expertise",
+    title: "Expertise locale",
     description:
-      "Une connaissance approfondie du marché pour des estimations justes et des négociations efficaces.",
+      "Une connaissance approfondie du marché varois pour des estimations justes et des négociations efficaces.",
   },
 ];
 
@@ -90,8 +91,8 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 text-lg text-muted-foreground md:text-xl">
               Que vous cherchiez à acheter, vendre ou louer, notre équipe
-              d&apos;experts vous accompagne dans tous vos projets immobiliers à
-              Paris et en Île-de-France.
+              d&apos;experts vous accompagne dans tous vos projets immobiliers à{" "}
+              {siteConfig.address.city} et dans le Var.
             </p>
 
             {/* Quick Search */}

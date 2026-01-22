@@ -3,11 +3,11 @@ import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description:
-    "Contactez notre agence immobilière à Paris. Nous sommes à votre disposition pour tous vos projets immobiliers.",
+  description: `Contactez ${siteConfig.name} à ${siteConfig.address.city}. Nous sommes à votre disposition pour tous vos projets immobiliers.`,
 };
 
 export default function ContactPage() {
@@ -138,9 +138,9 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold">Adresse</h3>
                   <p className="mt-1 text-muted-foreground">
-                    123 Rue de l&apos;Immobilier
+                    {siteConfig.address.street}
                     <br />
-                    75001 Paris
+                    {siteConfig.address.zipCode} {siteConfig.address.city}
                   </p>
                 </div>
               </div>
@@ -157,10 +157,10 @@ export default function ContactPage() {
                   <h3 className="font-semibold">Téléphone</h3>
                   <p className="mt-1 text-muted-foreground">
                     <a
-                      href="tel:+33123456789"
+                      href={siteConfig.contact.phoneHref}
                       className="hover:text-primary transition-colors"
                     >
-                      01 23 45 67 89
+                      {siteConfig.contact.phone}
                     </a>
                   </p>
                 </div>
@@ -178,10 +178,10 @@ export default function ContactPage() {
                   <h3 className="font-semibold">Email</h3>
                   <p className="mt-1 text-muted-foreground">
                     <a
-                      href="mailto:contact@agence-immo.fr"
+                      href={`mailto:${siteConfig.contact.email}`}
                       className="hover:text-primary transition-colors"
                     >
-                      contact@agence-immo.fr
+                      {siteConfig.contact.email}
                     </a>
                   </p>
                 </div>
@@ -197,13 +197,13 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold">Horaires</h3>
-                  <p className="mt-1 text-muted-foreground">
-                    Lundi - Vendredi : 9h00 - 19h00
-                    <br />
-                    Samedi : 10h00 - 18h00
-                    <br />
-                    Dimanche : Fermé
-                  </p>
+                  <div className="mt-1 text-muted-foreground text-sm">
+                    {siteConfig.hoursDisplay.map((item) => (
+                      <p key={item.day}>
+                        {item.day} : {item.hours}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
             </CardContent>

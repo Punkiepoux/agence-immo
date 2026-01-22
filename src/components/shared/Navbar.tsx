@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Menu, Home, Building, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { siteConfig } from "@/config/site";
 
 const navigation = [
   { name: "Accueil", href: "/", icon: Home },
@@ -21,7 +22,7 @@ export function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2">
           <Building className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold">Agence Immo</span>
+          <span className="text-xl font-bold">{siteConfig.name}</span>
         </Link>
 
         {/* Desktop Navigation */}

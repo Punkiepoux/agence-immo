@@ -14,46 +14,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AdCard } from "@/components/ads";
 import { ReviewCard } from "@/components/reviews";
+import { mockProperties } from "@/lib/mock-data";
 
-// Placeholder data for recent listings
-const recentListings = [
-  {
-    id: "1",
-    title: "Appartement lumineux avec balcon",
-    price: 450000,
-    city: "Paris 11e",
-    surface: 75,
-    rooms: 3,
-    bedrooms: 2,
-    type: "APPARTEMENT" as const,
-    status: "A_VENDRE" as const,
-    dpe: "C",
-  },
-  {
-    id: "2",
-    title: "Maison familiale avec jardin",
-    price: 680000,
-    city: "Vincennes",
-    surface: 120,
-    rooms: 5,
-    bedrooms: 4,
-    type: "MAISON" as const,
-    status: "A_VENDRE" as const,
-    dpe: "D",
-  },
-  {
-    id: "3",
-    title: "Studio rénové proche métro",
-    price: 1200,
-    city: "Paris 20e",
-    surface: 28,
-    rooms: 1,
-    bedrooms: null,
-    type: "APPARTEMENT" as const,
-    status: "A_LOUER" as const,
-    dpe: "B",
-  },
-];
+// Get recent listings from mock data
+const recentListings = mockProperties.slice(0, 3).map((property) => ({
+  id: property.id,
+  title: property.title,
+  price: property.price,
+  city: property.city,
+  surface: property.surface,
+  rooms: property.rooms,
+  bedrooms: property.bedrooms,
+  type: property.type,
+  status: property.status,
+  dpe: property.dpe,
+  imageUrl: property.images.find((img) => img.isMain)?.url,
+}));
 
 // Placeholder reviews
 const reviews = [

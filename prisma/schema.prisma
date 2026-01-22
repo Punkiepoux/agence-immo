@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Enums
+enum PropertyType {
+  APPARTEMENT
+  MAISON
+  TERRAIN
+  COMMERCE
+}
+
+enum Status {
+  A_VENDRE
+  A_LOUER
+  SOUS_OFFRE
+  VENDU
+}
+
+// Modèle principal pour les annonces
+model Property {
+  id          String       @id @default(cuid())
+  title       String
+  description String       @db.Text
+  type        PropertyType
+  status      Status
+
+  // Localisation
+  address String
+  city    String
+  zipCode String
+  lat     Float?
+  lng     Float?
+
+  // Caractéristiques
+  price       Float
+  surface     Float
+  rooms       Int
+  bedrooms    Int?
+  floor       Int?
+  hasElevator Boolean @default(false)
+  hasGarden   Boolean @default(false)
+  dpe         String? // Classe Énergétique (A à G)
+
+  // Médias & Flux
+  images      Image[]
+  source      String  @default("INTERNE") // ex: "LEBONCOIN", "SELOGER"
+  externalRef String? @unique // ID de l'annonce sur le site tiers
+
+  // Relations
+  agentId String?
+  agent   Agent?  @relation(fields: [agentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([city])
+  @@index([type])
+  @@index([status])
+  @@index([price])
+}
+
+model Image {
+  id         String   @id @default(cuid())
+  url        String
+  alt        String?
+  isMain     Boolean  @default(false)
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([propertyId])
+}
+
+model Agent {
+  id        String     @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String     @unique
+  phone     String?
+  photo     String?
+  bio       String?    @db.Text
+  isActive  Boolean    @default(true)
+
+  properties Property[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id         String  @id @default(cuid())
+  authorName String
+  rating     Int // 1-5
+  content    String  @db.Text
+  source     String  @default("GOOGLE") // GOOGLE, TRUSTPILOT, INTERNAL
+  externalId String? @unique // ID externe pour éviter les doublons
+
+  isVisible Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([rating])
+  @@index([source])
+}
+
+model Lead {
+  id        String  @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String
+  phone     String?
+  message   String  @db.Text
+  source    String  @default("CONTACT_FORM") // CONTACT_FORM, PROPERTY_INQUIRY, VISIT_REQUEST
+
+  // Référence optionnelle à un bien
+  propertyId String?
+
+  // RGPD
+  consentGiven   Boolean  @default(false)
+  consentDate    DateTime?
+  dataRetainedAt DateTime @default(now())
+
+  // Suivi
+  isProcessed Boolean @default(false)
+  processedAt DateTime?
+  processedBy String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([isProcessed])
+  @@index([createdAt])
+}

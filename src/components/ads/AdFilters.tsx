@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { PROPERTY_TYPE_LABELS, STATUS_LABELS } from "@/types";
 
 const PRICE_RANGES = [
-  { label: "Tous les prix", value: "" },
+  { label: "Tous les prix", value: "all" },
   { label: "Moins de 200 000 €", value: "0-200000" },
   { label: "200 000 € - 400 000 €", value: "200000-400000" },
   { label: "400 000 € - 600 000 €", value: "400000-600000" },
@@ -34,7 +34,7 @@ const PRICE_RANGES = [
 ];
 
 const SURFACE_RANGES = [
-  { label: "Toutes surfaces", value: "" },
+  { label: "Toutes surfaces", value: "all" },
   { label: "Moins de 30 m²", value: "0-30" },
   { label: "30 - 50 m²", value: "30-50" },
   { label: "50 - 80 m²", value: "50-80" },
@@ -43,7 +43,7 @@ const SURFACE_RANGES = [
 ];
 
 const ROOMS_OPTIONS = [
-  { label: "Tous", value: "" },
+  { label: "Tous", value: "all" },
   { label: "1 pièce", value: "1" },
   { label: "2 pièces", value: "2" },
   { label: "3 pièces", value: "3" },
@@ -59,27 +59,27 @@ export function AdFilters({ cities = [] }: AdFiltersProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const currentType = searchParams.get("type") || "";
-  const currentStatus = searchParams.get("status") || "";
-  const currentCity = searchParams.get("city") || "";
-  const currentPrice = searchParams.get("price") || "";
-  const currentSurface = searchParams.get("surface") || "";
-  const currentRooms = searchParams.get("rooms") || "";
+  const currentType = searchParams.get("type") || "all";
+  const currentStatus = searchParams.get("status") || "all";
+  const currentCity = searchParams.get("city") || "all";
+  const currentPrice = searchParams.get("price") || "all";
+  const currentSurface = searchParams.get("surface") || "all";
+  const currentRooms = searchParams.get("rooms") || "all";
   const currentSearch = searchParams.get("q") || "";
 
   const activeFiltersCount = [
-    currentType,
-    currentStatus,
-    currentCity,
-    currentPrice,
-    currentSurface,
-    currentRooms,
+    currentType !== "all" ? currentType : "",
+    currentStatus !== "all" ? currentStatus : "",
+    currentCity !== "all" ? currentCity : "",
+    currentPrice !== "all" ? currentPrice : "",
+    currentSurface !== "all" ? currentSurface : "",
+    currentRooms !== "all" ? currentRooms : "",
   ].filter(Boolean).length;
 
   const updateFilter = useCallback(
     (key: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());
-      if (value) {
+      if (value && value !== "all") {
         params.set(key, value);
       } else {
         params.delete(key);
@@ -113,7 +113,7 @@ export function AdFilters({ cities = [] }: AdFiltersProps) {
             <SelectValue placeholder="Tous les types" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Tous les types</SelectItem>
+            <SelectItem value="all">Tous les types</SelectItem>
             {Object.entries(PROPERTY_TYPE_LABELS).map(([value, label]) => (
               <SelectItem key={value} value={value}>
                 {label}
@@ -131,7 +131,7 @@ export function AdFilters({ cities = [] }: AdFiltersProps) {
             <SelectValue placeholder="Achat ou Location" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Tous</SelectItem>
+            <SelectItem value="all">Tous</SelectItem>
             {Object.entries(STATUS_LABELS).map(([value, label]) => (
               <SelectItem key={value} value={value}>
                 {label}
@@ -150,7 +150,7 @@ export function AdFilters({ cities = [] }: AdFiltersProps) {
               <SelectValue placeholder="Toutes les villes" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Toutes les villes</SelectItem>
+              <SelectItem value="all">Toutes les villes</SelectItem>
               {cities.map((city) => (
                 <SelectItem key={city} value={city}>
                   {city}

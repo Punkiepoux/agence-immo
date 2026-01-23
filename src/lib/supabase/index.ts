@@ -1,2 +1,7 @@
 export { supabase } from "./client";
-export { supabaseAdmin } from "./server";
+export {
+  supabaseAdmin,
+  createSupabaseServerClient,
+  getSession,
+  getUser,
+} from "./server";

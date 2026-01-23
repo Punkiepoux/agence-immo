@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import {
   Search,
@@ -14,48 +16,51 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AdCard } from "@/components/ads";
 import { ReviewCard } from "@/components/reviews";
-import { mockProperties } from "@/lib/mock-data";
+import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/config/site";
 
-// Get recent listings from mock data
-const recentListings = mockProperties.slice(0, 3).map((property) => ({
-  id: property.id,
-  title: property.title,
-  price: property.price,
-  city: property.city,
-  surface: property.surface,
-  rooms: property.rooms,
-  bedrooms: property.bedrooms,
-  type: property.type,
-  status: property.status,
-  dpe: property.dpe,
-  imageUrl: property.images.find((img) => img.isMain)?.url,
-}));
+async function getRecentListings() {
+  const properties = await prisma.property.findMany({
+    where: {
+      status: { in: ["A_VENDRE", "A_LOUER"] },
+    },
+    include: { images: true },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
 
-// Placeholder reviews
-const reviews = [
-  {
-    authorName: "Marie D.",
-    rating: 5,
-    content:
-      "Excellente agence ! L'équipe a été très professionnelle et à l'écoute tout au long de notre recherche. Nous avons trouvé notre appartement idéal en quelques semaines.",
-    source: "Google",
-  },
-  {
-    authorName: "Thomas L.",
-    rating: 5,
-    content:
-      "Je recommande vivement cette agence. Ils ont su nous accompagner dans la vente de notre maison avec efficacité et transparence.",
-    source: "Google",
-  },
-  {
-    authorName: "Sophie M.",
-    rating: 4,
-    content:
-      "Très bonne expérience. Les agents sont réactifs et connaissent parfaitement le marché local. Merci pour votre aide !",
-    source: "Google",
-  },
-];
+  return properties.map((property) => ({
+    id: property.id,
+    title: property.title,
+    price: property.price,
+    city: property.city,
+    surface: property.surface,
+    rooms: property.rooms,
+    bedrooms: property.bedrooms,
+    type: property.type,
+    status: property.status,
+    dpe: property.dpe,
+    imageUrl: property.images.find((img) => img.isMain)?.url || property.images[0]?.url,
+  }));
+}
+
+async function getReviews() {
+  const reviews = await prisma.review.findMany({
+    where: {
+      isVisible: true,
+      rating: { gte: 4 },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
+
+  return reviews.map((review) => ({
+    authorName: review.authorName,
+    rating: review.rating,
+    content: review.content,
+    source: review.source,
+  }));
+}
 
 const values = [
   {
@@ -78,7 +83,12 @@ const values = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [recentListings, reviews] = await Promise.all([
+    getRecentListings(),
+    getReviews(),
+  ]);
+
   return (
     <>
       {/* Hero Section */}
@@ -195,11 +205,17 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {recentListings.map((listing) => (
-              <AdCard key={listing.id} {...listing} />
-            ))}
-          </div>
+          {recentListings.length > 0 ? (
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {recentListings.map((listing) => (
+                <AdCard key={listing.id} {...listing} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 text-center py-12 text-muted-foreground">
+              Aucune annonce pour le moment
+            </div>
+          )}
 
           <div className="mt-8 text-center md:hidden">
             <Button asChild>
@@ -224,11 +240,17 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {reviews.map((review, index) => (
-              <ReviewCard key={index} {...review} />
-            ))}
-          </div>
+          {reviews.length > 0 ? (
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {reviews.map((review, index) => (
+                <ReviewCard key={index} {...review} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-12 text-center py-8 text-muted-foreground">
+              Aucun avis pour le moment
+            </div>
+          )}
         </div>
       </section>
 

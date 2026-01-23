@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -22,7 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AdGallery } from "@/components/ads/AdGallery";
 import { DpeDisplay } from "@/components/ads/DpeDisplay";
-import { mockProperties } from "@/lib/mock-data";
+import { prisma } from "@/lib/prisma";
 import {
   formatPrice,
   formatSurface,
@@ -30,12 +32,14 @@ import {
   formatBedrooms,
 } from "@/lib/utils";
 import { PROPERTY_TYPE_LABELS, STATUS_LABELS } from "@/types";
-import type { MockProperty } from "@/lib/mock-data";
+import type { Property, Image } from "@prisma/client";
 import { siteConfig } from "@/config/site";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://agence-immo.fr";
 
-function generateJsonLd(property: MockProperty) {
+type PropertyWithImages = Property & { images: Image[] };
+
+function generateJsonLd(property: PropertyWithImages) {
   return {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
@@ -74,13 +78,16 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-function getProperty(id: string) {
-  return mockProperties.find((p) => p.id === id);
+async function getProperty(id: string) {
+  return prisma.property.findUnique({
+    where: { id },
+    include: { images: true },
+  });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const property = getProperty(id);
+  const property = await getProperty(id);
 
   if (!property) {
     return {
@@ -105,15 +112,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export async function generateStaticParams() {
-  return mockProperties.map((property) => ({
-    id: property.id,
-  }));
-}
-
 export default async function PropertyDetailPage({ params }: Props) {
   const { id } = await params;
-  const property = getProperty(id);
+  const property = await getProperty(id);
 
   if (!property) {
     notFound();
@@ -130,6 +131,13 @@ export default async function PropertyDetailPage({ params }: Props) {
       : "default";
 
   const jsonLd = generateJsonLd(property);
+
+  const galleryImages = property.images.map((img) => ({
+    id: img.id,
+    url: img.url,
+    alt: img.alt || property.title,
+    isMain: img.isMain,
+  }));
 
   return (
     <>
@@ -151,7 +159,7 @@ export default async function PropertyDetailPage({ params }: Props) {
         {/* Main content */}
         <div className="lg:col-span-2 space-y-8">
           {/* Gallery */}
-          <AdGallery images={property.images} title={property.title} />
+          <AdGallery images={galleryImages} title={property.title} />
 
           {/* Title and price (mobile) */}
           <div className="lg:hidden">
@@ -334,6 +342,7 @@ export default async function PropertyDetailPage({ params }: Props) {
 
               {/* Contact form */}
               <form className="space-y-4">
+                <input type="hidden" name="propertyId" value={property.id} />
                 <div className="grid gap-4 grid-cols-2">
                   <div>
                     <Label htmlFor="firstName">Prénom</Label>

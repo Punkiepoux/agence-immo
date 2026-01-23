@@ -1,17 +1,16 @@
+export const dynamic = "force-dynamic";
+
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { Building } from "lucide-react";
 import { AdCard, AdCardSkeleton, AdFilters } from "@/components/ads";
-import {
-  mockProperties,
-  filterProperties,
-  getUniqueCities,
-} from "@/lib/mock-data";
+import { prisma } from "@/lib/prisma";
+import type { PropertyType, Status } from "@prisma/client";
 
 export const metadata: Metadata = {
   title: "Nos biens immobiliers",
   description:
-    "Découvrez tous nos biens immobiliers à vendre et à louer à Paris et en Île-de-France. Appartements, maisons, terrains et commerces.",
+    "Découvrez tous nos biens immobiliers à vendre et à louer à Sanary-sur-Mer et dans le Var. Appartements, maisons, terrains et commerces.",
 };
 
 interface PageProps {
@@ -26,7 +25,90 @@ interface PageProps {
   }>;
 }
 
-function PropertyGrid({
+async function getProperties(params: {
+  type?: string;
+  status?: string;
+  city?: string;
+  price?: string;
+  surface?: string;
+  rooms?: string;
+  q?: string;
+}) {
+  const where: Record<string, unknown> = {
+    status: { in: ["A_VENDRE", "A_LOUER", "SOUS_OFFRE"] as Status[] },
+  };
+
+  // Filter by type
+  if (params.type && params.type !== "all") {
+    where.type = params.type as PropertyType;
+  }
+
+  // Filter by status
+  if (params.status && params.status !== "all") {
+    where.status = params.status as Status;
+  }
+
+  // Filter by city
+  if (params.city && params.city !== "all") {
+    where.city = params.city;
+  }
+
+  // Filter by price
+  if (params.price) {
+    const maxPrice = parseInt(params.price);
+    if (!isNaN(maxPrice)) {
+      where.price = { lte: maxPrice };
+    }
+  }
+
+  // Filter by surface
+  if (params.surface) {
+    const minSurface = parseInt(params.surface);
+    if (!isNaN(minSurface)) {
+      where.surface = { gte: minSurface };
+    }
+  }
+
+  // Filter by rooms
+  if (params.rooms) {
+    const minRooms = parseInt(params.rooms);
+    if (!isNaN(minRooms)) {
+      where.rooms = { gte: minRooms };
+    }
+  }
+
+  // Search query
+  if (params.q) {
+    where.OR = [
+      { title: { contains: params.q, mode: "insensitive" } },
+      { city: { contains: params.q, mode: "insensitive" } },
+      { description: { contains: params.q, mode: "insensitive" } },
+    ];
+  }
+
+  const properties = await prisma.property.findMany({
+    where,
+    include: { images: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return properties;
+}
+
+async function getUniqueCities() {
+  const cities = await prisma.property.findMany({
+    where: {
+      status: { in: ["A_VENDRE", "A_LOUER", "SOUS_OFFRE"] },
+    },
+    select: { city: true },
+    distinct: ["city"],
+    orderBy: { city: "asc" },
+  });
+
+  return cities.map((c) => c.city);
+}
+
+async function PropertyGrid({
   type,
   status,
   city,
@@ -43,7 +125,7 @@ function PropertyGrid({
   rooms?: string;
   q?: string;
 }) {
-  const filteredProperties = filterProperties(mockProperties, {
+  const filteredProperties = await getProperties({
     type,
     status,
     city,
@@ -84,7 +166,7 @@ function PropertyGrid({
             bedrooms={property.bedrooms}
             type={property.type}
             status={property.status}
-            imageUrl={property.images.find((img) => img.isMain)?.url}
+            imageUrl={property.images.find((img) => img.isMain)?.url || property.images[0]?.url}
             dpe={property.dpe}
           />
         ))}
@@ -105,7 +187,7 @@ function PropertyGridSkeleton() {
 
 export default async function AnnoncesPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const cities = getUniqueCities(mockProperties);
+  const cities = await getUniqueCities();
 
   return (
     <div className="container mx-auto px-4 py-8">

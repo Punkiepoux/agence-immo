@@ -59,6 +59,7 @@ model Property {
   // Relations
   agentId String?
   agent   Agent?  @relation(fields: [agentId], references: [id])
+  leads   Lead[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -126,6 +127,7 @@ model Lead {
 
   // Référence optionnelle à un bien
   propertyId String?
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
 
   // RGPD
   consentGiven   Boolean  @default(false)
